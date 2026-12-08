@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  client:
+    name: Client (lint + build + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Instala as devDependencies da raiz (Biome, husky, lint-staged)
+      - name: Instalar dependências da raiz
+        run: npm install
+
+      # biome:check nunca deve escrever no repo — só falha se algo estiver
+      # fora do padrão (ver package.json / biome.json)
+      - name: Lint (Biome)
+        run: npm run biome:check
+
+      - name: Instalar dependências do client
+        working-directory: client
+        run: npm install
+
+      - name: Testes do client (Vitest)
+        working-directory: client
+        run: npm test
+
+      - name: Build do client
+        working-directory: client
+        env:
+          # Valor fake só para o build conseguir rodar — em runtime real
+          # (Docker/deploy) isso vem do build-arg VITE_API_URL de verdade.
+          VITE_API_URL: http://localhost:8080
+        run: npm run build
+
+  api:
+    name: API (testes Java)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Testes (Maven)
+        working-directory: api
+        run: mvn -B test
+
+      - name: Build do WAR
+        working-directory: api
+        run: mvn -B package -DskipTests

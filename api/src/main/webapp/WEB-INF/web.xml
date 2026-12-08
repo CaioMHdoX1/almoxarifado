@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                              https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Almoxaf API</display-name>
+
+    <!--
+        Servlets são declarados via anotação (@WebServlet) nas próprias
+        classes Java. Os Filters, porém, são declarados aqui explicitamente
+        — e não com @WebFilter — porque a ORDEM importa, e a ordem de
+        filtros só é garantida quando declarada no web.xml, não quando vem
+        de anotação. Ordem da cadeia (a de cima roda primeiro):
+
+          1. RequestSizeLimitFilter → descarta corpos gigantes antes de
+             qualquer outro processamento.
+          2. SecurityHeadersFilter → headers de segurança em toda resposta,
+             inclusive nas bloqueadas pelos filtros abaixo.
+          3. CorsFilter            → responde preflight (OPTIONS) antes de
+             qualquer outra checagem.
+          4. CsrfOriginCheckFilter → valida Origin/Referer em requisições
+             que alteram estado (defesa extra além do CORS).
+          5. AuthFilter            → exige sessão válida nas rotas privadas.
+    -->
+    <filter>
+        <filter-name>RequestSizeLimitFilter</filter-name>
+        <filter-class>com.almoxaf.api.filter.RequestSizeLimitFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>RequestSizeLimitFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>SecurityHeadersFilter</filter-name>
+        <filter-class>com.almoxaf.api.filter.SecurityHeadersFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>SecurityHeadersFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>CorsFilter</filter-name>
+        <filter-class>com.almoxaf.api.filter.CorsFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CorsFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>CsrfOriginCheckFilter</filter-name>
+        <filter-class>com.almoxaf.api.filter.CsrfOriginCheckFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CsrfOriginCheckFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.almoxaf.api.filter.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <session-config>
+        <session-timeout>30</session-timeout> <!-- minutos -->
+        <cookie-config>
+            <http-only>true</http-only>
+            <!--
+                "secure" força o navegador a só enviar o cookie por HTTPS.
+                Deixamos comentado por padrão porque em desenvolvimento
+                local (http://localhost) isso quebraria o login. Em
+                PRODUÇÃO, com HTTPS de verdade na frente da API, DESCOMENTE
+                a linha abaixo — é essencial: sem isso, o cookie de sessão
+                pode vazar em uma rede não criptografada.
+            -->
+            <!-- <secure>true</secure> -->
+        </cookie-config>
+    </session-config>
+
+</web-app>

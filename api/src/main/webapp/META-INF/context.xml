@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuração específica do Tomcat (não faz parte do padrão Jakarta EE,
+    por isso fica separada do web.xml). O CookieProcessor é quem controla
+    o atributo SameSite do cookie de sessão (JSESSIONID).
+
+    SameSite=Strict: o navegador NUNCA envia o cookie em uma requisição que
+    partiu de outro site — nem em navegação simples (clicar num link). É a
+    proteção mais forte contra CSRF que existe a nível de cookie, funciona
+    em conjunto com o CsrfOriginCheckFilter (defesa em profundidade: duas
+    camadas independentes contra o mesmo tipo de ataque).
+-->
+<Context>
+    <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor"
+                      sameSiteCookies="strict" />
+</Context>

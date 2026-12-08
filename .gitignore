@@ -1,0 +1,50 @@
+# Dados sensíveis e variáveis de ambiente
+.env
+.env.*
+.env*.local
+!.env*.example
+!**/.env*.example
+
+# Chaves de acesso e certificados
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+
+# Node / raiz + client
+node_modules/
+client/node_modules/
+client/dist/
+client/.vite/
+client/routeTree.gen.ts
+
+# Java / api
+api/target/
+api/*.war
+*.class
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Agent skills e configs locais
+.agents/
+.agent/
+_agents/
+_agent/
+
+
+# Residuos locais
+api/cp.txt
+kubeconfig
+*.tfstate
+
+# Artefatos locais de ferramentas de IA / análise
+.claude/
+CLAUDE.md
+.superpowers/
+graphify-out/
